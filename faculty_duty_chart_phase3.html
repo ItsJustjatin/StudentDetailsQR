@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invigilation Duty Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F8FA; --navy:#162E4D; --navy-soft:#24456F; --gold:#B08D3E;
+    --gold-soft:#E4D6AE; --slate:#5A6270; --hairline:#D8DDE5; --error:#A23B2E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(22,46,77,0.07), transparent 42%),
+      radial-gradient(circle at 92% 90%, rgba(176,141,62,0.10), transparent 45%),
+      var(--paper);
+    font-family:'Inter', sans-serif; color:var(--navy);
+    display:flex; align-items:center; justify-content:center; padding:26px 16px;
+  }
+  .wrap{ width:100%; max-width:460px; }
+  .masthead{ text-align:center; margin-bottom:20px; }
+  .masthead img.logo{ width:150px; height:auto; display:block; margin:0 auto 14px; }
+  .masthead h1{ font-family:'Source Serif 4', serif; font-weight:600; font-size:25px; line-height:1.25; margin:0 0 6px; }
+  .masthead p{ margin:0; font-size:14px; color:var(--slate); }
+
+  .ticket{ background:#fff; border:1px solid var(--hairline); border-radius:14px;
+    box-shadow:0 18px 40px -22px rgba(22,46,77,0.38); overflow:hidden; }
+  .panel{ padding:26px 26px 24px; }
+  .panel.hidden-after{ display:none; }
+
+  label{ display:block; font-size:12.5px; font-weight:600; color:var(--slate); margin-bottom:8px; }
+  input[type="text"]{
+    width:100%; padding:13px 14px; font-size:15.5px; font-family:'Inter', sans-serif;
+    border:1.5px solid var(--hairline); border-radius:9px; background:var(--paper);
+    color:var(--navy); outline:none; transition:border-color .15s ease;
+  }
+  input[type="text"]:focus{ border-color:var(--navy); }
+  input[type="text"]::placeholder{ color:#A3AAB5; }
+  button{
+    display:flex; align-items:center; justify-content:center; margin-top:14px; width:100%;
+    padding:13px 14px; font-size:15px; font-weight:600; font-family:'Inter', sans-serif;
+    letter-spacing:0.2px; color:#fff; background:var(--navy); border:none; border-radius:9px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  button:hover{ background:var(--navy-soft); }
+  button:active{ transform:translateY(1px); }
+  .hint{ margin:10px 0 0; font-size:12.5px; color:var(--slate); }
+  .error-msg{ display:none; margin-top:14px; padding:11px 13px; background:#F7EDEA;
+    border:1px solid #E3C6BE; color:var(--error); font-size:13.5px; border-radius:8px; }
+
+  .tear{ position:relative; height:0; border-top:1.5px dashed var(--hairline); display:none; }
+  .tear::before, .tear::after{ content:""; position:absolute; top:-11px; width:22px; height:22px;
+    background:var(--paper); border-radius:50%; }
+  .tear::before{ left:-11px; } .tear::after{ right:-11px; }
+
+  .result{ display:none; padding:24px 26px 26px; }
+  .result.visible{ display:block; }
+  .result-name{ font-family:'Source Serif 4', serif; font-weight:600; font-size:22px; margin:0 0 8px; }
+  .badge{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.5px;
+    text-transform:uppercase; padding:4px 10px; border-radius:20px; margin:0 0 18px; }
+  .badge.head{ background:var(--gold); color:#fff; }
+  .badge.member{ background:var(--paper); color:var(--slate); border:1px solid var(--hairline); }
+
+  .room-highlight{ display:flex; gap:12px; margin-bottom:6px; }
+  .room-box{ flex:1; background:var(--navy); color:#fff; border-radius:10px; padding:14px 16px; text-align:center; }
+  .room-box .label{ font-size:11px; letter-spacing:0.4px; color:var(--gold-soft); font-weight:600; margin-bottom:5px; }
+  .room-box .value{ font-family:'Source Serif 4', serif; font-size:22px; font-weight:600; }
+
+  .field-row{ display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--hairline); }
+  .field-row:last-of-type{ border-bottom:none; }
+  .field-label{ font-size:12.5px; color:var(--slate); font-weight:600; flex:0 0 36%; padding-top:1px; }
+  .field-value{ font-size:14.5px; text-align:right; flex:1; word-break:break-word; }
+  .field-value div + div{ margin-top:3px; }
+
+  .note{ margin:12px 0 0; padding:10px 12px; background:#FBF6E8; border:1px solid var(--gold-soft);
+    border-radius:8px; font-size:13px; color:#6B5520; font-weight:500; }
+
+  .section-heading{ font-size:11px; letter-spacing:0.5px; font-weight:700; color:var(--gold);
+    text-transform:uppercase; margin:22px 0 8px; }
+  .team{ list-style:none; margin:0; padding:0; border:1px solid var(--hairline); border-radius:10px; overflow:hidden; }
+  .team li{ display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 12px; font-size:13.5px; border-bottom:1px solid var(--hairline); }
+  .team li:last-child{ border-bottom:none; }
+  .team li.me{ background:#EEF2F8; font-weight:600; }
+  .team .code{ display:block; font-size:11.5px; color:var(--slate); font-weight:400; margin-top:1px; }
+  .team .tag{ flex-shrink:0; font-size:10px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase;
+    padding:3px 8px; border-radius:20px; }
+  .team .tag.head{ background:var(--gold); color:#fff; }
+  .team .tag.you{ background:var(--navy); color:#fff; }
+
+  .new-search{ background:transparent; color:var(--navy); border:1.5px solid var(--hairline); margin-top:20px; }
+  .new-search:hover{ background:var(--paper); }
+
+  .result-sub{ font-size:13px; color:var(--gold); font-weight:600; letter-spacing:0.3px; margin:0 0 14px; }
+  .count{ font-size:12px; color:var(--slate); font-weight:600; margin:0 0 4px; }
+  .exam{ display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--hairline); }
+  .exam:last-child{ border-bottom:none; }
+  .date{ flex:0 0 58px; background:var(--navy); color:#fff; border-radius:10px; text-align:center; padding:8px 4px 9px; align-self:flex-start; }
+  .date .dow{ font-size:10.5px; letter-spacing:0.5px; color:var(--gold-soft); font-weight:600; text-transform:uppercase; }
+  .date .day{ font-family:'Source Serif 4', serif; font-size:24px; font-weight:600; line-height:1.15; }
+  .date .mon{ font-size:10.5px; letter-spacing:0.5px; font-weight:600; text-transform:uppercase; }
+  .info{ flex:1; min-width:0; }
+  .info .time{ font-size:12.5px; font-weight:700; color:var(--gold); letter-spacing:0.2px; margin-bottom:3px; }
+  .info .course{ font-size:15px; font-weight:600; line-height:1.3; }
+  .info .meta{ font-size:12px; color:var(--slate); margin-top:3px; }
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .chip{ font-size:12px; font-weight:600; padding:4px 10px; border-radius:20px; background:var(--paper); border:1px solid var(--hairline); color:var(--navy); }
+  .chip.room{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .schedule{ margin-top:4px; }
+
+  .sugg{ list-style:none; margin:8px 0 0; padding:0; border:1px solid var(--hairline); border-radius:9px; overflow:hidden; display:none; background:#fff; }
+  .sugg li{ padding:11px 14px; font-size:14.5px; border-bottom:1px solid var(--hairline); cursor:pointer; }
+  .sugg li:last-child{ border-bottom:none; }
+  .sugg li:hover, .sugg li:active{ background:var(--paper); }
+  .sugg li b{ color:var(--navy); }
+  .sugg .more{ font-size:12px; color:var(--slate); cursor:default; background:var(--paper); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="masthead">
+      <img class="logo" src="data:image/svg+xml;base64,PHN2ZyBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGwtcnVsZT0iZXZlbm9kZCIgaGVpZ2h0PSIzMDkuMjc2ODU2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbWl0ZXJsaW1pdD0iMS40MTQyMSIgdmlld0JveD0iMCAwIDIzLjQyNDk5OSAyMS44MjIwMDEiIHdpZHRoPSIzMjMuMzM0ODk1IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Im0yMi40MTIgMjEuNTE4LjE1OS0uMDA5Yy4wMDcuMDQ0LjAyNS4wODEuMDUyLjExLjAyOC4wMjkuMDcuMDUyLjEyOC4wN3MuMTIzLjAyNi4xOTYuMDI2Yy4wNjQgMCAuMTIxLS4wMDYuMTctLjAyLjA0OS0uMDEzLjA4Ni0uMDMyLjExLS4wNTVzLjAzNi0uMDQ5LjAzNi0uMDc3LS4wMTItLjA1My0uMDM1LS4wNzNjLS4wMjMtLjAyMS0uMDYxLS4wMzktLjExNC0uMDUzLS4wMzUtLjAxLS4xMS0uMDI0LS4yMjctLjA0NHMtLjE5OS0uMDM5LS4yNDYtLjA1NmMtLjA2MS0uMDIyLS4xMDYtLjA1LS4xMzYtLjA4NC0uMDMtLjAzMy0uMDQ1LS4wNy0uMDQ1LS4xMTEgMC0uMDQ1LjAxOC0uMDg3LjA1NS0uMTI3LjAzNi0uMDM5LjA5LS4wNjkuMTYtLjA5LjA3LS4wMi4xNDgtLjAzLjIzMy0uMDMuMDk1IDAgLjE3OC4wMTEuMjUuMDMycy4xMjguMDUzLjE2Ny4wOTRjLjAzOC4wNDIuMDU5LjA4OS4wNjIuMTQybC0uMTYxLjAwOGMtLjAwOS0uMDU2LS4wMzktLjA5OS0uMDg5LS4xMjhzLS4xMjQtLjA0My0uMjIxLS4wNDNjLS4xMDMgMC0uMTc3LjAxMy0uMjI0LjAzOS0uMDQ2LjAyNi0uMDcuMDU4LS4wNy4wOTUgMCAuMDMyLjAxNy4wNTkuMDUuMDc5LjAzMy4wMjEuMTE3LjA0My4yNTQuMDY0LjEzNy4wMjIuMjMxLjA0MS4yODIuMDU3LjA3NC4wMjUuMTI5LjA1NS4xNjQuMDkyLjAzNi4wMzcuMDUzLjA3OS4wNTMuMTI3cy0uMDE5LjA5My0uMDU4LjEzNS0uMDk1LjA3NS0uMTY3LjA5OWMtLjA3My4wMjMtLjE1NS4wMzUtLjI0NS4wMzUtLjExNiAwLS4yMTItLjAxMi0uMjktLjAzNi0uMDc4LS4wMjMtLjEzOS0uMDU5LS4xODQtLjEwNi0uMDQ0LS4wNDgtLjA2Ny0uMTAxLS4wNjktLjE2MnptLTE3Ljc4My0uMDI2LjE2OS4wM2MtLjAzNi4wOTctLjEuMTcyLS4xOTEuMjIzLS4wOTIuMDUxLS4yMDQuMDc3LS4zMzcuMDc3LS4xMzcgMC0uMjQ5LS4wMi0uMzM1LS4wNTktLjA4Ni0uMDQtLjE1MS0uMDk3LS4xOTYtLjE3MS0uMDQ1LS4wNzUtLjA2Ny0uMTU1LS4wNjctLjI0MSAwLS4wOTMuMDI1LS4xNzQuMDc2LS4yNDQuMDUtLjA2OS4xMjItLjEyMi4yMTYtLjE1OC4wOTMtLjAzNi4xOTYtLjA1NC4zMDktLjA1NC4xMjcgMCAuMjM0LjAyMy4zMjEuMDY4LjA4Ny4wNDYuMTQ3LjExLjE4Mi4xOTNsLS4xNjYuMDI4Yy0uMDMtLjA2Ni0uMDczLS4xMTMtLjEyOS0uMTQzcy0uMTI2LS4wNDUtLjIxMi0uMDQ1Yy0uMDk4IDAtLjE3OS4wMTctLjI0NS4wNXMtLjExMi4wNzctLjEzOS4xMzNjLS4wMjYuMDU1LS4wNC4xMTMtLjA0LjE3MiAwIC4wNzYuMDE2LjE0My4wNDguMi4wMzEuMDU2LjA4LjA5OS4xNDcuMTI3cy4xMzkuMDQyLjIxNi4wNDJjLjA5NSAwIC4xNzUtLjAxOS4yNC0uMDU3cy4xMS0uMDk1LjEzMy0uMTcxem0yLjc1MS0uMDM3di0uMTA1bC41NC0uMDAxdi4zMzNjLS4wODMuMDQ2LS4xNjguMDgxLS4yNTYuMTA1LS4wODguMDIzLS4xNzkuMDM1LS4yNzEuMDM1LS4xMjYgMC0uMjM5LS4wMTktLjM0Mi0uMDU3LS4xMDItLjAzNy0uMTc5LS4wOTItLjIzMS0uMTYzcy0uMDc4LS4xNTEtLjA3OC0uMjM5LjAyNi0uMTY5LjA3OC0uMjQ1Yy4wNTEtLjA3NS4xMjYtLjEzMS4yMjMtLjE2OC4wOTgtLjAzNi4yMS0uMDU1LjMzNi0uMDU1LjA5MiAwIC4xNzYuMDExLjI1LjAzMi4wNzUuMDIuMTMzLjA1LjE3NS4wODcuMDQzLjAzOC4wNzUuMDg3LjA5Ny4xNDdsLS4xNTIuMDI5Yy0uMDItLjA0NS0uMDQzLS4wODEtLjA3Mi0uMTA3LS4wMjgtLjAyNy0uMDY5LS4wNDgtLjEyMS0uMDYzLS4wNTMtLjAxNi0uMTEyLS4wMjQtLjE3Ni0uMDI0LS4wNzcgMC0uMTQzLjAwOS0uMTk5LjAyNS0uMDU3LjAxNy0uMTAyLjAzOC0uMTM3LjA2NS0uMDM0LjAyNy0uMDYxLjA1Ny0uMDguMDg5LS4wMzIuMDU1LS4wNDkuMTE2LS4wNDkuMTggMCAuMDguMDIuMTQ3LjA1OS4yMDFzLjA5Ni4wOTMuMTcxLjEyYy4wNzUuMDI2LjE1NC4wMzkuMjM4LjAzOS4wNzMgMCAuMTQ0LS4wMS4yMTQtLjAzLjA2OS0uMDE5LjEyMi0uMDQxLjE1OC0uMDYzdi0uMTY3em0xMS45MjkgMHYtLjEwNWwuNTQtLjAwMXYuMzMzYy0uMDgzLjA0Ni0uMTY4LjA4MS0uMjU3LjEwNS0uMDg4LjAyMy0uMTc4LjAzNS0uMjcxLjAzNS0uMTI1IDAtLjIzOS0uMDE5LS4zNDEtLjA1Ny0uMTAyLS4wMzctLjE3OS0uMDkyLS4yMzEtLjE2M3MtLjA3OC0uMTUxLS4wNzgtLjIzOS4wMjYtLjE2OS4wNzgtLjI0NWMuMDUxLS4wNzUuMTI2LS4xMzEuMjIzLS4xNjguMDk3LS4wMzYuMjEtLjA1NS4zMzYtLjA1NS4wOTIgMCAuMTc2LjAxMS4yNS4wMzIuMDc1LjAyLjEzMy4wNS4xNzUuMDg3LjA0Mi4wMzguMDc0LjA4Ny4wOTcuMTQ3bC0uMTUyLjAyOWMtLjAyLS4wNDUtLjA0My0uMDgxLS4wNzItLjEwNy0uMDI4LS4wMjctLjA2OS0uMDQ4LS4xMjEtLjA2My0uMDUzLS4wMTYtLjExMi0uMDI0LS4xNzYtLjAyNC0uMDc3IDAtLjE0My4wMDktLjIuMDI1LS4wNTYuMDE3LS4xMDEuMDM4LS4xMzYuMDY1LS4wMzQuMDI3LS4wNjEuMDU3LS4wOC4wODktLjAzMi4wNTUtLjA0OS4xMTYtLjA0OS4xOCAwIC4wOC4wMi4xNDcuMDU5LjIwMXMuMDk2LjA5My4xNzEuMTJjLjA3NS4wMjYuMTU0LjAzOS4yMzguMDM5LjA3MyAwIC4xNDQtLjAxLjIxMy0uMDMuMDctLjAxOS4xMjMtLjA0MS4xNTgtLjA2M3YtLjE2N3ptLTguOTMyLS40MzloLS43NTJ2LjI3NWguNzA1di4xMDVoLS43MDV2LjMwNWguNzgydi4xMDVoLS45NXYtLjg5NmguOTJ6bTExLjkxOSAwaC0uNDIxdi43OWgtLjE2OXYtLjc5aC0uNDE5di0uMTA2aDEuMDA5em0tMTMuOTU3Ljc5aC0uMTY4di0uODk2aC41NjVjLjExMyAwIC4xOTkuMDA4LjI1OC4wMjQuMDU5LjAxNy4xMDYuMDQ1LjE0Mi4wODYuMDM1LjA0LjA1My4wODYuMDUzLjEzNSAwIC4wNjQtLjAyOS4xMTctLjA4OC4xNjEtLjA1OC4wNDMtLjE0OS4wNzEtLjI3MS4wODMuMDQ1LjAxNS4wNzkuMDI5LjEwMi4wNDUuMDQ5LjAzMS4wOTYuMDcxLjE0LjExOGwuMjIxLjI0NGgtLjIxMmwtLjE2OC0uMTg2Yy0uMDQ5LS4wNTQtLjA5LS4wOTUtLjEyMi0uMTI0LS4wMzItLjAyOC0uMDYtLjA0OC0uMDg1LS4wNTktLjAyNi0uMDEyLS4wNTEtLjAyLS4wNzctLjAyNC0uMDE5LS4wMDMtLjA1LS4wMDQtLjA5NC0uMDA0aC0uMTk2em0zLjM1MyAwaC0uMTkybC0uMTQ5LS4yNzFoLS41MzJsLS4xNC4yNzFoLS4xNzlsLjQ4OS0uODk2aC4xODJ6bS02LjUxMyAwaC0uMTY5di0uODk2aC4xNjl2LjM2OGguNjYydi0uMzY4aC4xNjl2Ljg5NmgtLjE2OXYtLjQyMmgtLjY2MnptMTUuMDkyIDBoLS4xNjl2LS44OTZoLjE2OXYuMzY4aC42NjJ2LS4zNjhoLjE2OXYuODk2aC0uMTY5di0uNDIyaC0uNjYyem0tNy42NjItLjc5aC0uNDIydi43OWgtLjE2OHYtLjc5aC0uNDJ2LS4xMDZoMS4wMXptMS4wOTcgMGgtLjc1M3YuMjc1aC43MDV2LjEwNWgtLjcwNXYuMzA1aC43ODJ2LjEwNWgtLjk1di0uODk2aC45MjF6bS40MzMuNzloLS4xNjh2LS44OTZoLjU2NGMuMTE0IDAgLjIuMDA4LjI1OS4wMjQuMDU5LjAxNy4xMDYuMDQ1LjE0Mi4wODYuMDM1LjA0LjA1My4wODYuMDUzLjEzNSAwIC4wNjQtLjAyOS4xMTctLjA4OC4xNjEtLjA1OC4wNDMtLjE0OS4wNzEtLjI3MS4wODMuMDQ1LjAxNS4wNzkuMDI5LjEwMi4wNDUuMDQ5LjAzMS4wOTYuMDcxLjE0LjExOGwuMjIxLjI0NGgtLjIxMmwtLjE2OC0uMTg2Yy0uMDQ5LS4wNTQtLjA5LS4wOTUtLjEyMi0uMTI0LS4wMzItLjAyOC0uMDYtLjA0OC0uMDg2LS4wNTktLjAyNS0uMDEyLS4wNS0uMDItLjA3Ni0uMDI0LS4wMi0uMDAzLS4wNTEtLjAwNC0uMDk0LS4wMDRoLS4xOTZ6bS0xMC41NTMgMGgtLjE5M2wtLjE0OC0uMjcxaC0uNTMzbC0uMTM5LjI3MWgtLjE3OWwuNDg5LS44OTZoLjE4MXptMTIuMzM1IDBoLS4xNjl2LS44OTZoLjE2OXYuMzY4aC42NjJ2LS4zNjhoLjE2OXYuODk2aC0uMTY5di0uNDIyaC0uNjYyem0tMTUuNjg4IDBoLS4xNjh2LS44OTZoLjU2NGMuMTE0IDAgLjIuMDA4LjI1OS4wMjQuMDU5LjAxNy4xMDYuMDQ1LjE0Mi4wODYuMDM1LjA0LjA1My4wODYuMDUzLjEzNSAwIC4wNjQtLjAyOS4xMTctLjA4OC4xNjEtLjA1OS4wNDMtLjE0OS4wNzEtLjI3MS4wODMuMDQ1LjAxNS4wNzguMDI5LjEwMi4wNDUuMDQ5LjAzMS4wOTUuMDcxLjEzOS4xMThsLjIyMi4yNDRoLS4yMTJsLS4xNjgtLjE4NmMtLjA1LS4wNTQtLjA5LS4wOTUtLjEyMi0uMTI0LS4wMzItLjAyOC0uMDYtLjA0OC0uMDg2LS4wNTktLjAyNS0uMDEyLS4wNS0uMDItLjA3Ny0uMDI0LS4wMTktLjAwMy0uMDUtLjAwNC0uMDkzLS4wMDRoLS4xOTZ6bTE3LjcyNC0uNzloLS43NTN2LjI3NWguNzA1di4xMDVoLS43MDV2LjMwNWguNzgydi4xMDVoLS45NXYtLjg5NmguOTIxem0uNDU5Ljc5aC0uMTY4di0uODk2aC4xNjh6bS0xNi4xNDUtLjc5aC0uNzUydi4yNzVoLjcwNHYuMTA1aC0uNzA0di4zMDVoLjc4MnYuMTA1aC0uOTUxdi0uODk2aC45MjF6bS40OS40MjJoLjQzMmwtLjEzMy0uMjQ4Yy0uMDQtLjA3NS0uMDcxLS4xMzctLjA5LS4xODYtLjAxNy4wNTgtLjAzOS4xMTUtLjA2OS4xNzJ6bTguMTA2IDBoLjQzMmwtLjEzMy0uMjQ4Yy0uMDQtLjA3NS0uMDctLjEzNy0uMDktLjE4Ni0uMDE2LjA1OC0uMDM5LjExNS0uMDY5LjE3MnptLTIuMTI1LS40MjloLS40MDN2LjI5N2guMzYzYy4wNzYgMCAuMTM3LS4wMDYuMTgtLjAxNy4wNDQtLjAxMS4wNzctLjAyOS4wOTktLjA1NC4wMjMtLjAyNC4wMzQtLjA1MS4wMzQtLjA4IDAtLjA0My0uMDIxLS4wNzgtLjA2NS0uMTA1cy0uMTEzLS4wNDEtLjIwOC0uMDQxem01LjggMGgtLjQwM3YuMjk3aC4zNjNjLjA3NiAwIC4xMzctLjAwNi4xOC0uMDE3LjA0NC0uMDExLjA3Ny0uMDI5LjA5OS0uMDU0LjAyMy0uMDI0LjAzNC0uMDUxLjAzNC0uMDggMC0uMDQzLS4wMjItLjA3OC0uMDY1LS4xMDUtLjA0NC0uMDI3LS4xMTMtLjA0MS0uMjA4LS4wNDF6bS0xMy45MDYgMGgtLjQwM3YuMjk3aC4zNjJjLjA3NyAwIC4xMzgtLjAwNi4xODEtLjAxNy4wNDQtLjAxMS4wNzYtLjAyOS4wOTktLjA1NC4wMjMtLjAyNC4wMzQtLjA1MS4wMzQtLjA4IDAtLjA0My0uMDIyLS4wNzgtLjA2Ni0uMTA1LS4wNDMtLjAyNy0uMTEyLS4wNDEtLjIwNy0uMDQxem0yMS4wNDUtLjk1M3YtLjEwNWguNTM5di4zMzJjLS4wODIuMDQ3LS4xNjguMDgyLS4yNTYuMTA1cy0uMTc4LjAzNS0uMjcxLjAzNWMtLjEyNSAwLS4yMzktLjAxOS0uMzQxLS4wNTctLjEwMi0uMDM3LS4xNzktLjA5Mi0uMjMxLS4xNjMtLjA1My0uMDcxLS4wNzktLjE1MS0uMDc5LS4yMzlzLjAyNi0uMTY4LjA3OC0uMjQ0LjEyNi0uMTMyLjIyNC0uMTY5Yy4wOTctLjAzNi4yMDktLjA1NS4zMzYtLjA1NS4wOTIgMCAuMTc1LjAxMS4yNS4wMzIuMDc0LjAyMS4xMzMuMDUuMTc1LjA4OC4wNDIuMDM3LjA3NC4wODYuMDk3LjE0NmwtLjE1My4wM2MtLjAxOS0uMDQ2LS4wNDMtLjA4Mi0uMDcxLS4xMDhzLS4wNjktLjA0Ny0uMTIyLS4wNjNjLS4wNTItLjAxNS0uMTExLS4wMjMtLjE3NS0uMDIzLS4wNzcgMC0uMTQ0LjAwOC0uMi4wMjQtLjA1Ni4wMTctLjEwMS4wMzktLjEzNi4wNjYtLjAzNC4wMjYtLjA2MS4wNTYtLjA4LjA4OC0uMDMzLjA1NS0uMDQ5LjExNi0uMDQ5LjE4MSAwIC4wOC4wMi4xNDYuMDU5LjJzLjA5Ni4wOTQuMTcxLjEyYy4wNzQuMDI2LjE1My4wMzkuMjM3LjAzOS4wNzQgMCAuMTQ1LS4wMS4yMTQtLjAzLjA3LS4wMTkuMTIyLS4wNC4xNTgtLjA2M3YtLjE2N3ptLTIxLjAyMyAwdi0uMTA1aC41Mzl2LjMzMmMtLjA4Mi4wNDctLjE2OC4wODItLjI1Ni4xMDVzLS4xNzguMDM1LS4yNzEuMDM1Yy0uMTI1IDAtLjIzOS0uMDE5LS4zNDEtLjA1Ny0uMTAyLS4wMzctLjE3OS0uMDkyLS4yMzItLjE2My0uMDUyLS4wNzEtLjA3OC0uMTUxLS4wNzgtLjIzOXMuMDI2LS4xNjguMDc4LS4yNDQuMTI3LS4xMzIuMjI0LS4xNjljLjA5Ny0uMDM2LjIwOS0uMDU1LjMzNi0uMDU1LjA5MiAwIC4xNzUuMDExLjI1LjAzMi4wNzQuMDIxLjEzMy4wNS4xNzUuMDg4LjA0Mi4wMzcuMDc0LjA4Ni4wOTYuMTQ2bC0uMTUyLjAzYy0uMDE5LS4wNDYtLjA0My0uMDgyLS4wNzEtLjEwOHMtLjA2OS0uMDQ3LS4xMjItLjA2M2MtLjA1Mi0uMDE1LS4xMTEtLjAyMy0uMTc1LS4wMjMtLjA3NyAwLS4xNDQuMDA4LS4yLjAyNC0uMDU2LjAxNy0uMTAxLjAzOS0uMTM2LjA2Ni0uMDM0LjAyNi0uMDYxLjA1Ni0uMDguMDg4LS4wMzMuMDU1LS4wNDkuMTE2LS4wNDkuMTgxIDAgLjA4LjAyLjE0Ni4wNTkuMnMuMDk2LjA5NC4xNzEuMTJjLjA3NC4wMjYuMTUzLjAzOS4yMzcuMDM5LjA3NCAwIC4xNDUtLjAxLjIxNC0uMDMuMDctLjAxOS4xMjItLjA0LjE1OC0uMDYzdi0uMTY3em0xMy44NTEtLjA4NWMwLS4xNDguMDU3LS4yNjUuMTcxLS4zNDkuMTEzLS4wODQuMjYtLjEyNi40MzktLjEyNi4xMTggMCAuMjI0LjAxOS4zMTguMDU5LjA5NS4wMzkuMTY3LjA5NS4yMTYuMTY1LjA1LjA3MS4wNzQuMTUxLjA3NC4yNDEgMCAuMDkxLS4wMjYuMTcyLS4wNzguMjQ0LS4wNTIuMDcxLS4xMjYuMTI2LS4yMjEuMTYzLS4wOTYuMDM3LS4xOTkuMDU1LS4zMS4wNTUtLjEyIDAtLjIyNy0uMDItLjMyMS0uMDYxLS4wOTUtLjA0MS0uMTY2LS4wOTctLjIxNS0uMTY3LS4wNDgtLjA3LS4wNzMtLjE0NS0uMDczLS4yMjR6bS03LjQ5NyAwYzAtLjE0OC4wNTctLjI2NS4xNzEtLjM0OS4xMTMtLjA4NC4yNi0uMTI2LjQzOS0uMTI2LjExOCAwIC4yMjQuMDE5LjMxOC4wNTkuMDk1LjAzOS4xNjcuMDk1LjIxNi4xNjUuMDUuMDcxLjA3NC4xNTEuMDc0LjI0MSAwIC4wOTEtLjAyNi4xNzItLjA3OC4yNDQtLjA1Mi4wNzEtLjEyNi4xMjYtLjIyMS4xNjMtLjA5Ni4wMzctLjE5OS4wNTUtLjMxLjA1NS0uMTIgMC0uMjI3LS4wMi0uMzIxLS4wNjEtLjA5NS0uMDQxLS4xNjYtLjA5Ny0uMjE1LS4xNjctLjA0OC0uMDctLjA3My0uMTQ1LS4wNzMtLjIyNHptLTEuMjczLjQzN2gtLjE2M3YtLjg5N2guMjU0bC4zMDEuNjM1Yy4wMjguMDU5LjA0OS4xMDMuMDYxLjEzMy4wMTUtLjAzMy4wMzctLjA4MS4wNjgtLjE0NGwuMzA1LS42MjRoLjIyN3YuODk3aC0uMTYzdi0uNzUxbC0uMzcuNzUxaC0uMTUybC0uMzY4LS43NjN6bTcuNjk3IDBoLS4xNjJ2LS44OTdoLjE3M2wuNjY5LjcwNHYtLjcwNGguMTYxdi44OTdoLS4xNzJsLS42NjktLjcwNXptOS45NTctLjc5MWgtLjc1MnYuMjc1aC43MDR2LjEwNWgtLjcwNHYuMzA1aC43ODJ2LjEwNmgtLjk1MXYtLjg5N2guOTIxem0tMTEuMTQyLjc5MWgtLjE2OXYtLjg5N2guMTY5di40NDVsLjYzMi0uNDQ1aC4yMjlsLS41MzUuMzY0LjU1OC41MzNoLS4yMjJsLS40NTQtLjQ1NC0uMjA4LjE0M3ptLTEuNTk0LS43OTFoLS43NTJ2LjI3NWguNzA0di4xMDVoLS43MDR2LjMwNWguNzgxdi4xMDZoLS45NXYtLjg5N2guOTIxem0tMi4wMzguNzkxaC0uMTY5di0uODk3aC41NjVjLjExMyAwIC4yLjAwOS4yNTkuMDI1cy4xMDYuMDQ0LjE0MS4wODVjLjAzNi4wNDEuMDUzLjA4Ni4wNTMuMTM1IDAgLjA2NC0uMDI5LjExNy0uMDg3LjE2MS0uMDU5LjA0My0uMTQ5LjA3MS0uMjcyLjA4My4wNDUuMDE1LjA3OS4wMy4xMDIuMDQ1LjA0OS4wMzIuMDk2LjA3MS4xNC4xMTlsLjIyMi4yNDRoLS4yMTJsLS4xNjktLjE4N2MtLjA0OS0uMDUzLS4wOS0uMDk1LS4xMjItLjEyMy0uMDMxLS4wMjktLjA2LS4wNDktLjA4NS0uMDYtLjAyNS0uMDEyLS4wNTEtLjAxOS0uMDc3LS4wMjQtLjAxOS0uMDAzLS4wNS0uMDA0LS4wOTQtLjAwNGgtLjE5NXptNy43MiAwaC0uMTcybC0uMzM4LS44OTdoLjE3M2wuMTk0LjU4OGMuMDIuMDYxLjAzOC4xMjMuMDUzLjE4My4wMzMtLjA5NS4wNTItLjE1LjA1OC0uMTY1bC4yNDItLjYwNmguMjA0bC4xODIuNDU0Yy4wNDYuMTEyLjA3OS4yMTkuMDk5LjMxNy4wMTYtLjA1Ni4wMzctLjEyMS4wNjMtLjE5NGwuMi0uNTc3aC4xN2wtLjM1Ljg5N2gtLjE2MmwtLjI2OC0uNjgzYy0uMDIzLS4wNTctLjAzNi0uMDkyLS4wNDEtLjEwNS0uMDEzLjA0MS0uMDI1LjA3Ni0uMDM3LjEwNXptMS40NDYtLjEwNmguNjI4di4xMDZoLS43OTZ2LS44OTdoLjE2OHptLTE0LjQ5OC4xMDZoLS4xNjJ2LS44OTdoLjE3M2wuNjY5LjcwNHYtLjcwNGguMTYydi44OTdoLS4xNzNsLS42NjktLjcwNXptMTYuMjUxLS43OTFoLS43NTN2LjI3NWguNzA1di4xMDVoLS43MDV2LjMwNWguNzgydi4xMDZoLS45NXYtLjg5N2guOTIxem0tMTYuNzA4Ljc5MWgtLjE2OXYtLjg5N2guMTY5em0xNy40MyAwaC0uNDZ2LS44OTdoLjQzOWMuMDk5IDAgLjE3NC4wMDUuMjI3LjAxNC4wNzIuMDExLjEzNS4wMzMuMTg2LjA2My4wNjcuMDQxLjExOC4wOTEuMTUxLjE1NC4wMzQuMDYyLjA1LjEzMy4wNS4yMTMgMCAuMDY4LS4wMTEuMTI4LS4wMzQuMTgxLS4wMjMuMDUyLS4wNTEuMDk2LS4wODcuMTMtLjAzNS4wMzUtLjA3NC4wNjItLjExNi4wODItLjA0Mi4wMTktLjA5Mi4wMzUtLjE1Mi4wNDUtLjA1OS4wMS0uMTI3LjAxNS0uMjA0LjAxNXptLTE3Ljc2MiAwaC0uMTkybC0uMTQ5LS4yNzJoLS41MzJsLS4xNC4yNzJoLS4xNzlsLjQ4OS0uODk3aC4xODJ6bTQuNjg4LS40MzVjMCAuMTA4LjA0MS4xOTMuMTI0LjI1NXMuMTg2LjA5My4zMTEuMDkzYy4xMjYgMCAuMjMxLS4wMzEuMzEzLS4wOTQuMDgyLS4wNjIuMTIzLS4xNTEuMTIzLS4yNjcgMC0uMDczLS4wMTgtLjEzNi0uMDUzLS4xOTEtLjAzNS0uMDU0LS4wODYtLjA5Ny0uMTU0LS4xMjYtLjA2Ny0uMDMtLjE0My0uMDQ1LS4yMjctLjA0NS0uMTE5IDAtLjIyMi4wMjgtLjMwOC4wODZzLS4xMjkuMTU0LS4xMjkuMjg5em03LjQ5NyAwYzAgLjEwOC4wNDEuMTkzLjEyNC4yNTUuMDgyLjA2Mi4xODYuMDkzLjMxLjA5My4xMjcgMCAuMjMyLS4wMzEuMzE0LS4wOTQuMDgyLS4wNjIuMTIzLS4xNTEuMTIzLS4yNjcgMC0uMDczLS4wMTgtLjEzNi0uMDUzLS4xOTEtLjAzNS0uMDU0LS4wODYtLjA5Ny0uMTU0LS4xMjYtLjA2Ny0uMDMtLjE0My0uMDQ1LS4yMjctLjA0NS0uMTE5IDAtLjIyMi4wMjgtLjMwOC4wODZzLS4xMjkuMTU0LS4xMjkuMjg5em01LjU1My0uMzU2aC0uMjY4di42ODVoLjI3MmMuMDg0IDAgLjE1MS0uMDA2LjE5OC0uMDE2LjA0OC0uMDExLjA4Ni0uMDI3LjExNC0uMDQ3LjA0LS4wMjguMDcyLS4wNjYuMDk0LS4xMTMuMDIyLS4wNDguMDMzLS4xMDUuMDMzLS4xNzMgMC0uMDk0LS4wMjItLjE2Ni0uMDY1LS4yMTYtLjA0NC0uMDUxLS4wOTctLjA4NC0uMTYtLjEwMS0uMDQ1LS4wMTMtLjExOC0uMDE5LS4yMTgtLjAxOXptLTE4LjU2My40MjNoLjQzMmwtLjEzMy0uMjQ4Yy0uMDQtLjA3Ni0uMDctLjEzOC0uMDktLjE4Ni0uMDE2LjA1Ny0uMDM5LjExNC0uMDY5LjE3MXptNy4zNDktLjQyOWgtLjQwM3YuMjk2aC4zNjJjLjA3NyAwIC4xMzctLjAwNi4xODEtLjAxNy4wNDMtLjAxMS4wNzYtLjAyOS4wOTktLjA1NC4wMjItLjAyNC4wMzMtLjA1MS4wMzMtLjA4IDAtLjA0Mi0uMDIxLS4wNzctLjA2NS0uMTA1LS4wNDMtLjAyNy0uMTEzLS4wNC0uMjA3LS4wNHptMTQuMzI4LTEuMjI1Yy0uNDI0LS41MDItLjYxNy0xLjg4NS0xLjQ5OS0xLjU2LS4zMDUtLjUwMi0uNDY3LTEuNDgxLTEuMzg2LTEuMjk4bC0uNTgxLTEuMTUyYy0uNDMxLjA4LTEuODU1LS40NDgtMi4yOTYtLjU0Ni0xLjUwNC0uMzMyLTIuOTkzLS43MTUtNC40MzYtLjAxMy0uMTQ5LjA3Mi4wNzUtLjI2Ny4xOTUtLjM2NCAxLjUxMi0xLjIxMSAzLjY4Ni0uNTAyIDYuMDcuMTU5bC0uNjYzLTEuMTQyYy0xLjM1NS4xOTYtNC4zMTMtMS45ODgtNy4wODQuNTc2LTIuNzcyLTIuNTY0LTUuNzMtLjM4LTcuMDg0LS41NzZsLS42NjQgMS4xNDJjMi4zODUtLjY2MSA0LjU1OC0xLjM3IDYuMDcxLS4xNTkuMTIuMDk3LjM0NC40MzYuMTk1LjM2NC0xLjQ0My0uNzAyLTIuOTMzLS4zMTktNC40MzYuMDEzLS40NDEuMDk4LTEuODY2LjYyNi0yLjI5Ny41NDZsLS41ODEgMS4xNTJjLS45MTgtLjE4My0xLjA4MS43OTYtMS4zODUgMS4yOTgtLjg4Mi0uMzI1LTEuMDc1IDEuMDU4LTEuNDg5IDEuNTZsMTAuMDQtLjAxM3YuNDU2aDMuMjZ2LS40NTZ6bS0xMC4xNjUtMy4xODljMS4zMDgtMS4xNzYgNC4zMzEtLjE3MyA1LjkyNy4xNTUtLjg1OS41OS0zLjkxNy0uMjQ3LTUuOTI3LS4xNTV6bS0zLjAzIDBjLTEuMzA4LTEuMTc2LTQuMzMxLS4xNzMtNS45MjcuMTU1Ljg1OS41OSAzLjkxNy0uMjQ3IDUuOTI3LS4xNTV6bTIuMDQ0LTMuMDE2aC0xLjAzOGMtLjkyMi0yLjI5LTMuNjQzLTEuMDU4LTUuOTc1LS41NTZsLjUxOC0xLjI2NGMxLjY0LS4yMjEgMy43OTUtMS4yNjYgNS43MTUuMzg0LjE4Ni4xNi4zNzEuMTI5LjUyMiAwIDEuOTIzLTEuNjQ3IDQuMDc0LS42MDUgNS43MTUtLjM4NGwuNTE4IDEuMjY0Yy0yLjMzMy0uNTAyLTUuMDUzLTEuNzM0LTUuOTc1LjU1NnptLTUuMTk4LTMuMDU5LjM3NS0uNzcyYy43OTgtLjU0NSAyLjI2Ny0uOTc0IDQuMjA1LjA4NmwuNjUxLjEyYzEuMDI0LS41MzcgMi40NTItLjg5NiAzLjc0NS0uNTY2LjE1OS4wNDEuMzE2LjA5Mi40NjkuMTU0bC42MjUgMS4xMzNjLjA2OC4xMjMtLjI5Mi0uMDI0LS40MjgtLjA2OS0xLjA4MS0uMzU2LTIuMjg1LS4zNzMtMi45ODItLjE1NWwuMjE0LjM3OGMtLjY2Ni0uMjY5LTEuNjcyLjY5OC0yLjM3NC4zMjZsLS4xMjUuMDg2Yy0uMjM5LjAwNi0uNDI5LS4wMzQtLjU3Mi0uMTItLjMxNC0uMDE0LS40MDYtLjAzNS0uNDI4LS4xMzdsLjMyMS0uMjQxdi0uMTg4Yy0xLjEyNS0uNDUtMi4zODEtLjM2NC0zLjY5Ni0uMDM1em02LjIzMS0yLjExdi0uMjA3Yy0uNDg1LS4yNDktLjg3Ni0uNTMtMS4yMDYtLjgyOC0uNTE2LS4yOTUtMS4wNDgtLjUwNS0xLjY2OC0uNTk2LS4zMy0uMDQ4LTEuNDg2LjAyNS0uNjg0LS4yOTQgMS4yODgtLjUxMiAyLjgxOS0uMzIzIDMuODQ0LjcyMy4xNzEuMTc1LjUzMS4wODcuODU3LS4wNjguOTg1LS40NyAyLjQyMi0uNzM4IDMuNzE0LjEwMi0uNDQxLjc1LTIuNDE3LS4zMzctMy43MzIuMjkyLS4xOS4zNjYgMS4yNjIuMTE1IDEuNjc4LjM3OC0uMjYuMTM0LS45ODMuNDA4LTEuNDQ2LjY2OS0uOTI1LS4wNjItMS41NjguMTc2LTIuMDE3LjYxOC0uMjAyLS4yNDctLjQxMS0uNDc1LS42NjEtLjU4NGwuMDM2LS4xMjhoLjk3M2wuMDgtLjA3N3ptMS45NjQtMi42NDR2LS4xMzdjLS41NDItLjA4OC0xLjI2OC0uMzEtMS42MTctLjM1OS0uNzY5LS41ODUtMS42ODEtMS4wNjgtMi4zNjQtLjk5Ni0uMDU0LS4xMzIuMDM2LS4yMTguMjY4LS4yNTguODMxLS4xODcgMS40NjUtLjA3NSAxLjk2NC4yNDFsMi4zMDMuNDExYy4yNTUuMTQxLjUxMi4xMjkuNzY4LS4wNTFsMS4xNDItLjk0NGMuNDA0LS4zMyAxLjI1Ni0uNDgyIDIuMjMyLS41ODRsLjAzOC4xMzdjLS44MjEuMjk4LTEuNjMxLjYxLTIuMjg4IDEuMTE2LS4xODQuMTQyLS4wODMuMjYzLjIzMi4yOTJ2LjEzN2MtLjY3Mi4wMDYtLjk4OC41NzgtMS4yNjcuODkyLS41NDguMDAzLTEuMDk1LjI3OC0xLjY0My43MzktLjIzMy0uMTQ5LS42MTctLjA3OC0uNjc4LS4yMjMuMTEzLS4yMDcuNDE2LS4zNDQuOTEtLjQxM3ptMi41OS0yLjcxOWMtLjE3LS4wNjEtLjQ1Mi4zNjctLjQ0MS4wMTRoLS44NzZjLS4yNzYtLjE3LS41MzQtLjI0MS0uODUtLjE4M2wtLjAyNC0uMDg3Yy4zNjUtLjMxMy4xMDItLjQyOC0uMTAzLS40OTgtLjQyLS4xNDEtMS4yODMuMDI0LTEuMzAzLS44OTUuMzA2LjEzOC42NTYuNTMgMS42NzMuNTgzbC4zODUuMTU2Yy4xNzUuMTE4LjMyOS4yNjYuNTg5LjI2MS0uMDQuMTEuMTI5LjE0OS40OS4xLjI4OS0uMDM5LjU3NS4wNDEuODYyLjE4Ni4yMjktLjAyOC40NjgtLjEyOC42NTUuMTI5LS4xMzguMDU0LS4yODguMTYzLS4zNDIuMjE0LS4wODUtLjE2LS40MzItLjE1NC0uNzE1LjAyeiIgZmlsbD0iIzE2MmU0ZCIvPjwvc3ZnPg==" alt="Presidency University logo">
+      <h1>Invigilation Duty Chart</h1>
+      <p>Lab End-Term Examination · Dec–Jan 2026</p>
+    </div>
+
+    <div class="ticket">
+      <div class="panel" id="formPanel">
+        <label for="nameInput">Faculty name</label>
+        <input type="text" id="nameInput" placeholder="Start typing your name" autocomplete="off" autocorrect="off" spellcheck="false">
+        <ul class="sugg" id="sugg"></ul>
+        <button id="submitBtn">Show my duties</button>
+        <p class="hint">Type part of your name, then tap it in the list.</p>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+
+      <div class="tear" id="tearDivider"></div>
+
+      <div class="result" id="resultPanel">
+        <p class="result-name" id="rName"></p>
+        <p class="result-sub" id="rSub"></p>
+        <p class="section-heading" style="margin-top:6px">Your duties</p>
+        <div class="schedule" id="rSchedule"></div>
+        <button class="new-search" id="newSearchBtn">Look up another name</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DATES = ["2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-11","2027-01-12","2027-01-13"];
+  const TIMES = ["9:00 AM – 11:00 AM","11:30 AM – 1:30 PM","2:00 PM – 4:00 PM"];
+  const COURSES = [["CHE2502","Chemistry of Smart Materials Lab"],["CHE2504","Applied Chemistry for Engineers Lab"],["CHE2506","Material Chemistry Lab"],["CSA4301","Data Structures and Algorithms Lab"],["CSA4303","Web Technology"],["CSA4305","Advanced Python Programming"],["CSA4307","Database Systems Lab"],["CSC4204","Python Programming for Data Science"],["CSC4205","Data Structures & Algorithms Lab"],["CSC4206","Database Systems Laboratory"],["CSE1500","Computational Thinking Using Python"],["CSS1500","Computational Thinking Using Python"],["ECE2052","Digital Design Lab"],["EEE1251","Basics of Electrical and Electronics Engineering Lab"],["PHY2504","Optoelectronics and Quantum Physics Lab"]];    // [code, name]
+  const ROOMS = ["DFL02","DFL03","DFL04","DFL05","DGL02","DGL03","DGL04","DGL05","DIVL01","DIVL02","DIVL03","DIVL04","DIVL05","DSL01","DSL02","DSL03","DSL04","DSL05","DTL01","DTL02","DTL03","EGL02","FFL01","LFL02","LFL03","LFL05","LGL01","LGL02","LGL03","LGL04","LGL05","LIVL01","LIVL02","LIVL03","LIVL04","LIVL05","LIVL06","LSL01","LSL02","LSL03","LSL04","LSL05","NFL01","NFL02","NGL01","NGL02"];
+  // name: [[dateIdx, timeIdx, courseIdx, roomIdx, batch], ...]
+  const DUTIES = {"Swetha Rajagopal":[[0,1,10,3,"CHE-B37"],[1,2,10,17,"CHE-B36"]],"Madhusmita Sahoo":[[0,1,10,18,"PHY-B41"],[1,2,10,9,"PHY-B42"],[1,0,10,1,"PHY-B43"]],"Abhishek N":[[0,1,3,23,"1MCA-B1"],[3,0,3,25,"1MCA-B2"]],"Sunitha B J":[[0,1,10,36,"CHE-B35"],[5,1,11,3,"CHE-B33"],[8,1,11,37,"CHE-B34"]],"V Anand":[[0,1,4,24,"1MCA-B5"]],"Vijayakumar S":[[0,1,13,21,"CHE-B47"],[1,2,13,22,"CHE-B46"],[2,1,13,22,"CHE-B45"],[3,0,13,21,"CHE-B26"]],"Rakheeba Taseen":[[0,1,10,28,"CHE-B10"]],"Santosh K V":[[0,1,13,22,"CHE-B36"],[1,2,13,21,"CHE-B37"],[3,2,13,22,"CHE-B35"]],"Jisha L K":[[0,1,13,21,"CHE-B14"],[3,1,13,21,"CHE-B13"]],"Raj Kumar Mistri":[[0,1,13,22,"CHE-B32"],[2,2,13,22,"CHE-B33"],[2,0,12,5,"PHY-B26"],[3,2,12,5,"PHY-B28"],[3,0,12,26,"PHY-B27"]],"Sharath P":[[0,1,14,45,"PHY-B25"],[2,0,14,45,"PHY-B27"],[4,1,14,45,"PHY-B26"],[8,1,14,45,"PHY-B24"]],"Kirubakaran":[[0,1,10,16,"CHE-B03"],[1,2,10,38,"CHE-B04"],[1,0,10,29,"CHE-B02"]],"Pavithra B N":[[0,1,2,42,"CHE-B44"],[1,2,2,43,"CHE-B47"],[1,0,1,43,"CHE-B33"],[2,1,1,42,"CHE-B39"],[3,0,1,42,"CHE-B34"],[4,1,0,42,"CHE-B17"],[5,2,0,42,"CHE-B16"],[6,1,0,42,"CHE-B18"]],"Avula Balakrishna":[[0,1,14,44,"PHY-B01"],[2,1,14,44,"PHY-B03"],[5,1,14,45,"PHY-B02"]],"Akkahamadevi":[[0,1,10,41,"CHE-B19"],[1,0,10,38,"CHE-B01"]],"Krithika":[[0,1,5,30,"1MCA-B3"],[1,2,6,8,"1MCA-B3"]],"Ashishika Singh":[[0,1,10,35,"CHE-B20"],[6,0,11,10,"PHY-B02"],[7,0,11,31,"PHY-B03"]],"Srinivas Chikkam":[[0,2,13,22,"CHE-B39"],[1,0,13,22,"CHE-B22"],[2,0,13,22,"CHE-B38"]],"Annapurna H S":[[0,2,13,21,"CHE-B43"],[1,2,13,22,"CHE-B41"],[2,0,13,21,"CHE-B42"]],"Abdul Jabbar":[[0,2,10,35,"CHE-B17"],[0,0,10,9,"PHY-B54"],[1,1,10,7,"CHE-B18"],[6,0,11,8,"PHY-B01"]],"Arzoo A":[[0,2,14,44,"PHY-B45"],[1,2,14,45,"PHY-B46"],[5,2,14,45,"PHY-B50"],[7,2,14,44,"PHY-B44"]],"Ramamurthy Ketha":[[0,2,10,7,"CHE-B12"],[0,0,10,29,"CHE-B13"],[1,2,10,28,"CHE-B14"],[1,0,10,16,"CHE-B11"]],"Liju Elias":[[0,2,2,42,"CHE-B46"],[1,1,2,43,"CHE-B45"],[2,1,1,43,"CHE-B31"]],"Varalakshmi T":[[0,2,10,36,"CHE-B26"],[1,2,10,36,"CHE-B25"],[1,0,10,30,"CHE-B24"]],"Srinivas Reddy G":[[0,2,14,45,"PHY-B42"],[1,1,14,44,"PHY-B41"],[8,2,14,45,"PHY-B43"]],"Savita Verma":[[0,2,2,43,"CHE-B41"],[4,1,0,43,"CHE-B26"],[8,0,0,42,"CHE-B25"]],"Sandeep G M":[[0,2,10,41,"CHE-B15"]],"Pallabi Kakati":[[0,2,13,21,"CHE-B29"],[2,1,12,32,"PHY-B24"],[3,2,12,39,"PHY-B25"],[3,0,12,9,"PHY-B23"]],"Nisha Robin Rohit":[[0,2,10,28,"CHE-B08"],[0,0,10,6,"PHY-B44"],[1,2,10,41,"CHE-B09"],[1,0,10,17,"CHE-B07"]],"Gouni Chandana":[[0,2,4,24,"1MCA-B2"],[2,2,4,24,"1MCA-B3"]],"Selva Ganesh R":[[0,2,10,17,"PHY-B47"],[0,0,10,28,"PHY-B46"],[1,2,10,37,"CHE-B16"],[1,0,10,41,"PHY-B45"]],"Syed Mohammed Uddin":[[0,2,13,22,"CHE-B25"]],"Rajeswary Nair":[[0,0,3,25,"1MCA-B4"],[2,1,3,25,"1MCA-B5"],[3,1,3,23,"1MCA-B3"]],"Shanthi S":[[0,0,10,17,"PHY-B48"],[1,2,10,30,"CHE-B21"],[1,0,10,3,"PHY-B49"]],"Jyothi B R":[[0,0,14,44,"PHY-B16"],[2,2,14,44,"PHY-B15"],[5,0,14,45,"PHY-B20"],[6,1,14,45,"PHY-B14"]],"Roshan Nazir":[[0,0,2,43,"CHE-B42"],[5,2,0,43,"CHE-B23"],[5,0,0,42,"CHE-B24"],[7,2,0,43,"CHE-B22"]],"Subrata Mondal":[[0,0,14,45,"PHY-B23"],[4,2,14,44,"PHY-B22"],[8,0,14,44,"PHY-B21"]],"Tamilselvan Thangavel":[[0,0,10,10,"CHE-B22"],[5,1,11,34,"CHE-B38"],[8,1,11,27,"CHE-B39"]],"M Madhu Shree":[[0,0,10,16,"CHE-B05"],[1,2,10,26,"PHY-B40"],[1,0,10,37,"CHE-B06"]],"Nishant Sharan":[[0,0,13,22,"CHE-B21"],[1,0,13,22,"CHE-B20"],[2,1,13,21,"CHE-B28"],[3,1,13,22,"CHE-B27"]],"Aruna M,Annapurna H S":[[0,0,13,21,"CHE-B04"]],"Thahira Banu V":[[0,0,9,8,"1MDS"]],"Dharmesh Kumar Srivastava":[[0,0,13,22,"CHE-B09"]],"karthikha":[[1,1,13,21,"CHE-B15"],[3,2,13,21,"CHE-B16"],[3,0,13,21,"CHE-B17"]],"Piyush Kumar Sinha":[[1,1,13,21,"CHE-B30"],[3,1,13,21,"CHE-B31"]],"Renukavevi M":[[1,1,6,9,"1MCA-B5"]],"Muthu Ganesh":[[1,1,13,22,"CHE-B19"]],"Antonyraj":[[1,1,13,22,"CHE-B44"]],"Pronab Kundu":[[1,1,2,42,"CHE-B43"],[2,2,1,42,"CHE-B37"],[3,2,1,42,"CHE-B38"],[4,2,0,42,"CHE-B21"]],"Bharath C":[[1,1,6,8,"1MCA-B1"]],"Pulleparthi Mohan Kumar Naidu":[[1,1,14,45,"PHY-B53"],[7,2,14,45,"PHY-B54"]],"Vaibhav Pitambar Pawar":[[1,2,10,29,"CHE-B23"]],"Gajapaneni Venkataprasad":[[1,2,1,42,"CHE-B29"],[3,1,1,43,"CHE-B30"]],"Anushalini":[[1,2,13,21,"CHE-B03"],[2,0,13,22,"CHE-B01"],[3,2,13,22,"CHE-B02"]],"U Mahaboob Pasha":[[1,2,14,44,"PHY-B48"],[3,0,14,44,"PHY-B49"]],"Premkumar Shanmugam":[[1,0,7,19,"1MDS"]],"Nithyashree D R":[[1,0,6,9,"1MCA-B4"]],"Meghana N":[[1,0,14,45,"PHY-B09"],[2,2,14,45,"PHY-B10"],[3,1,14,44,"PHY-B05"],[5,0,14,44,"PHY-B04"],[6,2,14,45,"PHY-B08"]],"Charanprasanth Selvarajan":[[1,0,14,44,"PHY-B11"],[2,0,14,44,"PHY-B12"],[6,1,14,44,"PHY-B13"]],"Jatin":[[1,0,6,8,"1MCA-B2"]],"Gayatri M T L":[[1,0,13,21,"CHE-B10"],[2,2,13,21,"CHE-B11"]],"D P Somashekar":[[1,0,13,21,"CHE-B08"],[2,2,13,21,"CHE-B07"],[3,2,13,21,"CHE-B06"]],"Saravanan C":[[1,0,2,42,"CHE-B40"]],"Sunil Kumar A V":[[2,1,13,22,"CHE-B24"]],"Md Amir Baig":[[2,1,12,20,"PHY-B14"],[3,1,12,35,"PHY-B16"]],"Gowri K":[[2,1,12,29,"PHY-B08"]],"Naveen Chikkahanumajja Surendranatha":[[2,1,14,45,"PHY-B33"],[7,0,14,44,"PHY-B32"],[8,1,14,44,"PHY-B31"]],"Veena C S":[[2,1,12,28,"PHY-B52"],[3,2,12,19,"PHY-B53"]],"Santhosh":[[2,1,13,21,"CHE-B34"]],"C Komalavalli":[[2,1,4,24,"1MCA-B1"]],"Saurav Ganguly":[[2,1,12,40,"PHY-B38"],[3,2,12,2,"PHY-B36"],[3,0,12,20,"PHY-B37"]],"N Thrimoorthy":[[2,2,5,36,"1MCA-B4"]],"Manaswini Raj":[[2,2,1,43,"CHE-B32"]],"Arifa Ahmed":[[2,2,12,2,"PHY-B01"],[2,0,12,4,"PHY-B39"],[3,2,12,26,"PHY-B02"],[3,0,12,12,"PHY-B03"]],"Aruna M":[[2,2,12,26,"PHY-B06"],[2,0,12,19,"PHY-B05"],[3,2,12,34,"PHY-B04"],[3,0,12,19,"PHY-B07"]],"Muthupandi Gandhi":[[2,2,12,33,"PHY-B18"],[3,0,12,5,"PHY-B17"]],"V S Vijaya Krishna V":[[2,2,12,14,"PHY-B47"],[2,0,12,0,"PHY-B44"],[3,2,12,28,"PHY-B46"],[3,0,12,28,"PHY-B45"]],"Abhishek Kumar":[[2,2,13,22,"CHE-B40"]],"Nipun Sharma":[[2,2,12,35,"PHY-B22"],[2,0,12,9,"PHY-B21"],[3,2,12,4,"PHY-B19"],[3,0,12,34,"PHY-B20"]],"Maitraiyee Konar":[[2,2,12,30,"PHY-B13"],[3,0,12,16,"PHY-B15"]],"Vanithalakshmi Mariappan":[[2,2,12,29,"PHY-B49"],[2,0,12,11,"PHY-B51"],[3,2,12,37,"PHY-B50"],[3,0,12,37,"PHY-B48"]],"Kalyandurg Rafeeq Ahmed":[[2,2,12,28,"PHY-B11"],[3,0,12,18,"PHY-B10"]],"Samreen Fiza":[[2,2,12,32,"PHY-B34"],[2,0,12,33,"PHY-B35"],[3,2,12,41,"PHY-B33"],[3,0,12,32,"PHY-B32"]],"T Manikandan":[[2,2,12,9,"PHY-B42"]],"Safinaz S":[[2,2,12,13,"PHY-B30"],[3,2,12,29,"PHY-B31"]],"Afroj Alam":[[2,0,5,26,"1MCA-B2"],[3,0,5,30,"1MCA-B1"]],"Pinki Pal":[[2,0,1,43,"CHE-B35"],[3,1,1,42,"CHE-B36"],[6,2,0,42,"CHE-B19"]],"V Muthu Ganesh":[[2,0,12,40,"PHY-B43"]],"Akshatha G R":[[2,0,8,23,"1MDS"]],"IMTIYAZ Ahamed":[[2,0,13,21,"CHE-B12"]],"Srilakshmi K H":[[2,0,12,30,"PHY-B41"],[3,2,12,15,"PHY-B40"]],"Biprajit Paul":[[2,0,1,42,"CHE-B27"],[3,2,1,43,"CHE-B28"]],"Roselin":[[3,1,5,29,"1MCA-B5"]],"Sutharsiya J":[[3,1,4,24,"1MCA-B4"]],"K Shoukath Ali":[[3,1,12,13,"PHY-B09"]],"Renuka Bhagwat":[[3,1,12,18,"PHY-B29"]],"Sumit Paul":[[3,1,13,22,"CHE-B23"]],"Selvaganapathy J":[[3,1,14,45,"PHY-B39"],[6,0,14,45,"PHY-B38"],[7,1,14,45,"PHY-B40"]],"Muskan S":[[3,1,12,10,"PHY-B54"]],"N Sivasankara Reddy":[[3,2,14,45,"PHY-B30"],[4,2,14,45,"PHY-B28"],[7,0,14,45,"PHY-B29"]],"Thimmapuram Ranjeth Kumar Reddy":[[3,2,14,44,"PHY-B47"]],"Kehkeshan S Jalall":[[3,2,12,0,"PHY-B12"]],"Mahalakshmi V G":[[3,0,13,22,"CHE-B18"]],"Chepati mani charan k.reddy":[[3,0,13,22,"CHE-B05"]],"Bibi Raza":[[3,0,14,45,"PHY-B06"],[4,0,14,44,"PHY-B07"]],"Ankit K":[[4,1,14,44,"PHY-B17"],[5,2,14,44,"PHY-B18"],[8,2,14,44,"PHY-B19"]],"Bhavya M B":[[4,2,0,43,"CHE-B07"],[5,1,0,43,"CHE-B08"],[6,2,0,43,"CHE-B04"],[7,2,0,42,"CHE-B05"],[7,0,0,43,"CHE-B06"]],"Swarnamugi K":[[4,0,14,45,"PHY-B35"],[5,1,14,44,"PHY-B37"],[6,2,14,44,"PHY-B34"],[8,0,14,45,"PHY-B36"]],"Chaitanya Lakshmi G":[[4,0,0,43,"CHE-B13"],[6,0,0,43,"CHE-B14"],[7,1,0,43,"CHE-B15"]],"Bhumika Agrahari":[[4,0,0,42,"CHE-B09"],[5,0,0,43,"CHE-B12"],[6,0,0,42,"CHE-B10"],[7,1,0,42,"CHE-B11"]],"Kaliyamoorthi Perumal":[[5,1,11,38,"PHY-B34"],[6,2,11,1,"PHY-B33"],[6,0,11,26,"PHY-B35"]],"Aarfa Khan":[[5,1,11,10,"PHY-B39"],[8,0,11,38,"PHY-B22"]],"Abhijith Bijanu":[[5,1,0,42,"CHE-B01"],[6,1,0,43,"CHE-B03"],[7,0,0,42,"CHE-B02"]],"Delsy Jyothi":[[5,1,11,26,"PHY-B12"],[7,1,11,1,"PHY-B11"],[8,0,11,3,"PHY-B13"]],"Gopal Kumar Mishra":[[5,1,11,35,"PHY-B21"],[6,0,11,31,"PHY-B19"],[7,0,11,9,"PHY-B20"]],"Katta Sri Ram":[[5,1,11,16,"PHY-B36"],[6,2,11,36,"PHY-B37"],[8,1,11,28,"PHY-B38"]],"Suhita Biswas":[[5,1,11,27,"CHE-B31"],[6,2,11,17,"CHE-B30"],[8,2,11,31,"CHE-B32"]],"Vishnu Shankar":[[5,1,11,6,"PHY-B52"],[7,0,11,28,"PHY-B53"]],"Davuluri Bhanu Prakash":[[5,2,11,38,"PHY-B10"]],"Isra":[[5,2,11,1,"PHY-B23"],[5,0,11,27,"PHY-B24"],[6,0,11,29,"PHY-B25"],[7,2,11,36,"PHY-B26"]],"Battula Bhavya":[[5,2,11,27,"PHY-B06"],[6,1,11,36,"PHY-B04"],[8,0,11,7,"PHY-B05"]],"Jeevitha V K":[[5,2,11,34,"PHY-B27"],[6,0,11,37,"PHY-B29"],[8,1,11,31,"PHY-B28"]],"Faizal N":[[5,0,11,35,"PHY-B15"],[8,2,11,41,"PHY-B14"]],"Chinmayi G V":[[6,1,11,8,"PHY-B09"],[7,0,11,8,"PHY-B08"],[8,0,11,10,"PHY-B07"]],"Jijina M T":[[6,1,11,26,"PHY-B30"],[7,0,11,27,"PHY-B31"],[8,0,11,31,"PHY-B32"]],"Francis Vijayakumar Annareddy":[[6,1,11,35,"PHY-B17"],[7,1,11,3,"PHY-B18"],[8,1,11,11,"PHY-B16"]],"Srinivasan T R":[[6,0,11,36,"CHE-B27"],[8,2,11,11,"CHE-B28"]],"Anindita Bhattacharya":[[6,0,14,44,"PHY-B52"],[7,1,14,44,"PHY-B51"]],"Subhashini R":[[7,1,11,36,"CHE-B29"]],"Vidhya Rengamasy":[[8,2,11,17,"PHY-B50"],[8,0,11,9,"PHY-B51"]],"Prabodh Ranjan":[[8,0,0,43,"CHE-B20"]]};
+  const NAMES = Object.keys(DUTIES).sort((a, b) => a.localeCompare(b));
+
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const $ = (id) => document.getElementById(id);
+  const input = $('nameInput'), errorMsg = $('errorMsg'), sugg = $('sugg');
+  const fold = (s) => (s || '').toLowerCase().replace(/[.\s\u00a0]+/g, ' ').trim();
+
+  function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+
+  function matches(q){
+    const toks = fold(q).split(' ').filter(Boolean);
+    if(!toks.length) return [];
+    const out = [];
+    NAMES.forEach(n => {
+      const f = fold(n);
+      if(toks.every(t => f.indexOf(t) !== -1)){
+        const starts = f.startsWith(toks[0]) ? 0 : (f.split(' ').some(w => w.startsWith(toks[0])) ? 1 : 2);
+        out.push([starts, n]);
+      }
+    });
+    out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+    return out.map(x => x[1]);
+  }
+
+  function renderSugg(){
+    sugg.textContent = '';
+    const q = input.value;
+    if(!fold(q)){ sugg.style.display = 'none'; return; }
+    const m = matches(q);
+    errorMsg.style.display = 'none';
+    if(!m.length){ sugg.style.display = 'none'; showError('No faculty found with that name. Try fewer letters or another spelling.'); return; }
+    m.slice(0, 8).forEach(n => {
+      const li = el('li', '', n);
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); showResult(n); });
+      li.addEventListener('click', () => showResult(n));
+      sugg.appendChild(li);
+    });
+    if(m.length > 8) sugg.appendChild(el('li', 'more', (m.length - 8) + ' more — keep typing to narrow down'));
+    sugg.style.display = 'block';
+  }
+
+  function showResult(name){
+    const duties = DUTIES[name].slice().sort((a, b) => {
+      if(DATES[a[0]] !== DATES[b[0]]) return DATES[a[0]] < DATES[b[0]] ? -1 : 1;
+      return a[1] - b[1];
+    });
+    $('rName').textContent = name;
+    $('rSub').textContent = duties.length + (duties.length === 1 ? ' duty' : ' duties') + ' assigned';
+    const box = $('rSchedule'); box.textContent = '';
+    duties.forEach(x => {
+      const p = DATES[x[0]].split('-').map(Number);
+      const dow = DOW[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+      const row = el('div', 'exam');
+      const date = el('div', 'date');
+      date.appendChild(el('div', 'dow', dow)); date.appendChild(el('div', 'day', String(p[2]))); date.appendChild(el('div', 'mon', MON[p[1] - 1]));
+      const info = el('div', 'info');
+      info.appendChild(el('div', 'time', TIMES[x[1]]));
+      info.appendChild(el('div', 'course', COURSES[x[2]][1]));
+      info.appendChild(el('div', 'meta', COURSES[x[2]][0] + ' · Batch ' + x[4]));
+      const chips = el('div', 'chips');
+      chips.appendChild(el('span', 'chip room', 'Room ' + ROOMS[x[3]]));
+      chips.appendChild(el('span', 'chip', p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0]));
+      info.appendChild(chips);
+      row.appendChild(date); row.appendChild(info); box.appendChild(row);
+    });
+    sugg.style.display = 'none';
+    $('formPanel').classList.add('hidden-after');
+    $('tearDivider').style.display = 'block';
+    $('resultPanel').classList.add('visible');
+    errorMsg.style.display = 'none';
+    window.scrollTo(0, 0);
+  }
+
+  function showError(msg){ errorMsg.textContent = msg; errorMsg.style.display = 'block'; }
+
+  function handleSubmit(){
+    if(!fold(input.value)){ showError('Please type your name.'); return; }
+    const q = fold(input.value);
+    const exact = NAMES.filter(n => fold(n) === q);
+    if(exact.length === 1){ showResult(exact[0]); return; }
+    const m = matches(input.value);
+    if(m.length === 1){ showResult(m[0]); return; }
+    if(!m.length){ showError('No faculty found with that name. Try fewer letters or another spelling.'); return; }
+    renderSugg(); showError('Please tap your name in the list.');
+  }
+
+  input.addEventListener('input', renderSugg);
+  $('submitBtn').addEventListener('click', handleSubmit);
+  input.addEventListener('keydown', (e) => { if(e.key === 'Enter') handleSubmit(); });
+  $('newSearchBtn').addEventListener('click', () => {
+    $('formPanel').classList.remove('hidden-after');
+    $('tearDivider').style.display = 'none';
+    $('resultPanel').classList.remove('visible');
+    input.value = ''; sugg.style.display = 'none'; input.focus(); errorMsg.style.display = 'none';
+  });
+</script>
+</body>
+</html>
